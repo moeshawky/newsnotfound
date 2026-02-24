@@ -42,70 +42,6 @@ us_urls = [
     'https://www.independent.co.uk/news/world/americas',
 ]
 
-teesside_urls = [
-    'https://www.gazettelive.co.uk/news/teesside-news/',
-    'https://www.thenorthernecho.co.uk/news/local/teesside/',
-]
-
-tyneside_urls = [
-    'https://www.chroniclelive.co.uk/all-about/newcastle-upon-tyne',
-    'https://www.chroniclelive.co.uk/all-about/gateshead',
-    # 'https://www.shieldsgazette.com/news/latest',
-    # 'https://www.northumberlandgazette.co.uk/news',
-    'https://www.thenorthernecho.co.uk/news/local/northdurham/tyneandwear/',
-]
-
-sunderland_urls = [
-    'https://www.chroniclelive.co.uk/all-about/sunderland',
-    'https://www.thenorthernecho.co.uk/local-news/sunderland-news/',
-    # 'https://www.sunderlandecho.com/news',
-]
-
-worcester_urls = [
-    'https://www.worcesternews.co.uk/news/worcester/',
-    'https://worcesterobserver.co.uk/news/',
-    'https://www.bbc.co.uk/news/england/hereford_and_worcester',
-]
-
-bedford_urls = [
-    'https://www.bedfordindependent.co.uk/category/news/',
-    'https://www.bedfordshirelive.co.uk/news/bedfordshire-news/',
-]
-
-norwich_urls = [
-    'https://www.eveningnews24.co.uk/news/',
-    'https://www.bbc.co.uk/news/england/norfolk',
-]
-
-west_yorkshire_urls = [
-    'https://www.examinerlive.co.uk/news/west-yorkshire-news/',
-    'https://www.bbc.co.uk/news/england/leeds_and_west_yorkshire',
-]
-
-plymouth_urls = [
-    'https://www.plymouthherald.co.uk/news/plymouth-news/',
-    'https://www.bbc.co.uk/news/england/devon',
-]
-
-india_urls = [
-    'https://www.thehindu.com/news/national/',
-    'https://indianexpress.com/section/india/',
-    'https://www.bbc.co.uk/news/world/asia/india',
-    'https://www.reuters.com/world/india/',
-]
-
-brazil_urls = [
-    'https://www.aljazeera.com/where/brazil/',
-    'https://www.reuters.com/news/archive/brazil',
-    'https://www1.folha.uol.com.br/internacional/en/brazil/',
-]
-
-turkey_urls = [
-    'https://www.aljazeera.com/where/turkey/',
-    'https://www.reuters.com/news/archive/turkey',
-    'https://www.independent.co.uk/topic/turkey',
-]
-
 uk_politics_urls = [
     'https://www.bbc.co.uk/news/politics',
     'https://www.theguardian.com/politics/all',
@@ -122,32 +58,6 @@ technology_urls = [
     'https://www.independent.co.uk/tech',
 ]
 
-finance_energy_solar_urls = [
-    'https://www.reuters.com/tags/solar/',
-    'https://www.solarpowerportal.co.uk/news/list',
-    'https://www.pv-magazine.com/news/',
-    'https://www.solarpowerworldonline.com/category/industry-news/',
-]
-
-finance_energy_wind_urls = [
-    'https://www.reuters.com/tags/wind/',
-    'https://www.rechargenews.com/latest',
-    'https://www.offshorewind.biz/news/',
-    'https://www.windpowermonthly.com/search/articles?NewsTypes=1&HeadlinesOnly=false',
-]
-
-finance_energy_gas_urls = [
-    'https://www.reuters.com/tags/gas/',
-    'https://www.gasworld.com/topics/all-news/',
-    'https://www.naturalgasworld.com/news',
-]
-
-finance_energy_hydro_urls = [
-    'https://www.reuters.com/tags/hydrogen/',
-    'https://www.h2-view.com/news/all-news/',
-    'https://www.hydrogeninsight.com/latest',
-]
-
 china_urls = [
     'https://www.reuters.com/world/china/',
     'https://www.bbc.co.uk/news/world/asia/china',
@@ -156,58 +66,11 @@ china_urls = [
     'https://apnews.com/hub/china',
 ]
 
-finance_commodities_urls = [
-    'https://www.reuters.com/news/archive/GCA-Commodities',
-    'https://uk.investing.com/news/commodities-news',
-    'https://www.spglobal.com/commodityinsights/en/market-insights/latest-news',
-    'https://www.fxstreet.com/news?dFR[Category][0]=News&dFR[Tags][0]=Commodities',
-]
-
-# commodities_gold_urls = [
-#     'https://www.reuters.com/news/archive/goldMktRpt',
-#     'https://www.fxstreet.com/news/latest/asset?dFR[Category][0]=News&dFR[Tags][0]=XAUUSD',
-#     'https://www.kitco.com/scripts/news/search.pl?headline=gold&Submit=',
-# ]
-
-uk_agriculture_urls = [
-    'https://www.farminguk.com/newslist/news',
-    # 'https://www.fwi.co.uk/latest/all-the-latest-farming-news',
-    'https://www.agriland.co.uk/latest-farming-news/',
-]
-
-us_agriculture_urls = [
-    'https://www.agweb.com/news',
-    'https://www.agdaily.com/category/news/',
-    'https://www.farmprogress.com/latest-news',
-]
-
-crypto_urls = [
-    'https://cryptonews.com/news/',
-#    'https://cryptonews.net/',
-    'https://cryptopotato.com/crypto-news/',
-]
-
 us_politics_urls = [
     'https://www.reuters.com/news/archive/politicsNews',
     'https://www.theguardian.com/us-news/us-politics/all',
     'https://eu.usatoday.com/news/politics/',
     'https://www.independent.co.uk/news/world/americas/us-politics',
-]
-
-uk_construction_urls = [
-    'https://www.constructionnews.co.uk/news/?block_id=0',
-    'https://www.theconstructionindex.co.uk/construction-news',
-    'https://www.constructionenquirer.com/category/news/',
-]
-
-# us_construction_urls = [
-#     'https://www.constructiondive.com/',
-# ]
-
-uk_education_urls = [
-    "https://www.theguardian.com/education/all",
-    "https://www.bbc.co.uk/news/education",
-    "https://schoolsweek.co.uk/all-news/",
 ]
 
 ai_urls = [
@@ -223,38 +86,39 @@ cybersecurity_urls = [
     'https://www.bleepingcomputer.com/news/security/',
 ]
 
+osint_urls = [
+    'https://krebsonsecurity.com/',
+]
+
+intelligence_urls = [
+    'https://therecord.media/',
+    'https://cyberscoop.com/',
+]
+
+russia_urls = [
+    'https://meduza.io/en',
+    'https://www.themoscowtimes.com/',
+]
+
+middle_east_urls = [
+    'https://www.aljazeera.com/where/middle-east/',
+]
+
 all_urls = {
     'world': world_urls,
     'science': science_urls,
     'uk': uk_urls,
     'us': us_urls,
-    'teesside': teesside_urls,
-    'tyneside': tyneside_urls,
-    'sunderland': sunderland_urls,
-    'worcester': worcester_urls,
-    'bedford': bedford_urls,
-    'norwich': norwich_urls,
-    'west_yorkshire': west_yorkshire_urls,
-    'plymouth': plymouth_urls,
-    'india': india_urls,
-    'brazil': brazil_urls,
-    'turkey': turkey_urls,
     'uk_politics': uk_politics_urls,
     'technology': technology_urls,
-    'finance_energy_solar': finance_energy_solar_urls,
-    'finance_energy_wind': finance_energy_wind_urls,
-    'finance_energy_gas': finance_energy_gas_urls,
-    'finance_energy_hydro': finance_energy_hydro_urls,
     'china': china_urls,
-    'finance_commodities': finance_commodities_urls,
-    'uk_agriculture': uk_agriculture_urls,
-    'us_agriculture': us_agriculture_urls,
-    'crypto': crypto_urls,
     'us_politics': us_politics_urls,
-    'uk_construction': uk_construction_urls,
-    'uk_education': uk_education_urls,
     'ai': ai_urls,
     'cybersecurity': cybersecurity_urls,
+    'osint': osint_urls,
+    'intelligence': intelligence_urls,
+    'russia': russia_urls,
+    'middle_east': middle_east_urls,
 }
 
 all_headlines_links = {}
