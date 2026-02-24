@@ -174,7 +174,7 @@ def main():
     else:
         raise Exception('Could not push to Wordpress')
 
-    social_exclusions = ['cybersecurity', 'ai', 'uk_education', 'uk_construction', 'us_politics', 'crypto', 'us_agriculture', 'tyneside', 'sunderland', 'worcester', 'bedford', 'norwich', 'west_yorkshire', 'plymouth', 'india', 'brazil', 'turkey', 'uk', 'world', 'science', 'us', 'uk_politics', 'technology', 'finance_energy_solar', 'finance_energy_wind', 'finance_energy_gas', 'finance_energy_hydro', 'china', 'finance_commodities', 'uk_agriculture']
+    social_exclusions = ['cybersecurity', 'ai', 'us_politics', 'uk', 'world', 'science', 'us', 'uk_politics', 'technology', 'china', 'osint', 'intelligence', 'russia', 'middle_east']
 
     if CATEGORY in social_exclusions:
         return
@@ -571,60 +571,26 @@ def get_categories(topic):
         categories = [42]
     elif topic == 'us':
         categories = [6]
-    elif topic =='teesside':
-        categories = [42, 83]
-    elif topic == 'tyneside':
-        categories = [42, 85]
-    elif topic == 'sunderland':
-        categories = [42, 86]
-    elif topic == 'worcester':
-        categories = [42, 87]
-    elif topic == 'bedford':
-        categories = [42, 88]
-    elif topic == 'norwich':
-        categories = [42, 89]
-    elif topic == 'west_yorkshire':
-        categories = [42, 90]
-    elif topic == 'plymouth':
-        categories = [42, 91]
-    elif topic == 'india':
-        categories = [92]
-    elif topic == 'brazil':
-        categories = [98]
-    elif topic == 'turkey':
-        categories = [99]
     elif topic == 'uk_politics':
         categories = [100]
     elif topic == 'technology':
         categories = [103]
-    elif topic == 'finance_energy_solar':
-        categories = [107]
-    elif topic == 'finance_energy_wind':
-        categories = [108]
-    elif topic == 'finance_energy_gas':
-        categories = [109]
-    elif topic == 'finance_energy_hydro':
-        categories = [110]
     elif topic == 'china':
         categories = [111]
-    elif topic == 'finance_commodities':
-        categories = [112]
-    elif topic == 'uk_agriculture':
-        categories = [112, 116]
-    elif topic == 'us_agriculture':
-        categories = [112, 117]
-    elif topic == 'crypto':
-        categories = [118]
     elif topic == 'us_politics':
         categories = [119]
-    elif topic == 'uk_construction':
-        categories = [122]
-    elif topic == 'uk_education':
-        categories = [125]
     elif topic == 'ai':
         categories = [127]
     elif topic == 'cybersecurity':
         categories = [128]
+    elif topic == 'osint':
+        categories = [128]
+    elif topic == 'intelligence':
+        categories = [128]
+    elif topic == 'russia':
+        categories = [5]
+    elif topic == 'middle_east':
+        categories = [5]
     else:
         raise Exception('Please provide one of the following arguments: world, science, tech, business, uk, us')
 
