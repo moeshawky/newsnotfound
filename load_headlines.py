@@ -4,6 +4,7 @@ import os
 from itertools import zip_longest
 from sentence_transformers import SentenceTransformer, util
 import json
+import concurrent.futures
 
 # Load scraped headlines into headlines.csv
 # Load scraped headlines into headlines.csv
@@ -257,36 +258,6 @@ all_urls = {
     'cybersecurity': cybersecurity_urls,
 }
 
-all_headlines_links = {}
-all_headlines = {}
-all_links = {}
-
-for category, url_list in all_urls.items():
-    scraped_headlines = headlines_links(url_list)
-    all_headlines_links[category] = scraped_headlines
-    all_headlines[category] = scraped_headlines.keys()
-    all_links[category] = scraped_headlines.values()
-
-# Dump all_headlines_links into data/headlines_links.json
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines_links.json'), 'w') as jsonfile:
-    json.dump(all_headlines_links, jsonfile, indent=4)
-
-# Open a new file for writing
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines.csv'), 'w', newline='') as csvfile:
-    writer = csv.writer(csvfile)
-
-    # Write the header row with the keys from the dictionary
-    writer.writerow(all_headlines.keys())
-
-    # Write each row of headlines
-    for row in zip_longest(*all_headlines.values(), fillvalue=''):
-        writer.writerow(row)
-
-
-# Load related headlines into related_headlines.csv
-# Load related headlines into related_headlines.csv
-# Load related headlines into related_headlines.csv
-
 model = SentenceTransformer('paraphrase-distilroberta-base-v2')
 
 def process_headlines(headlines):
@@ -305,26 +276,73 @@ def process_headlines(headlines):
             related_headlines.append(related)
     return related_headlines
 
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines.csv'), 'r') as csvfile:
-    reader = csv.DictReader(csvfile)
-    headers = reader.fieldnames
-    headlines = {header: [] for header in headers}
-    for row in reader:
-        for header in headers:
-            if row[header].strip():
-                headlines[header].append(row[header].strip())
+def process_category(item):
+    category, url_list = item
+    try:
+        scraped_headlines = headlines_links(url_list)
+        return category, scraped_headlines
+    except Exception as e:
+        print(f"Error scraping {category}: {e}")
+        return category, {}
 
-related_headlines = {header: process_headlines(headlines[header]) for header in headers}
 
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'related_headlines.csv'), 'w', newline='') as csvfile:
-    writer = csv.DictWriter(csvfile, fieldnames=headers)
-    writer.writeheader()
-    max_length = max([len(related_headlines[header]) for header in headers])
-    for i in range(max_length):
-        row = {}
-        for header in headers:
-            if i < len(related_headlines[header]):
-                row[header] = related_headlines[header][i]
-            else:
-                row[header] = ''
-        writer.writerow(row)
+def main():
+    all_headlines_links = {}
+    all_headlines = {}
+    all_links = {}
+
+    # Parallelize scraping of categories
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
+        results = executor.map(process_category, all_urls.items())
+
+        for category, scraped_headlines in results:
+            all_headlines_links[category] = scraped_headlines
+            all_headlines[category] = scraped_headlines.keys()
+            all_links[category] = scraped_headlines.values()
+
+    # Dump all_headlines_links into data/headlines_links.json
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines_links.json'), 'w') as jsonfile:
+        json.dump(all_headlines_links, jsonfile, indent=4)
+
+    # Open a new file for writing
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines.csv'), 'w', newline='') as csvfile:
+        writer = csv.writer(csvfile)
+
+        # Write the header row with the keys from the dictionary
+        writer.writerow(all_headlines.keys())
+
+        # Write each row of headlines
+        for row in zip_longest(*all_headlines.values(), fillvalue=''):
+            writer.writerow(row)
+
+
+    # Load related headlines into related_headlines.csv
+    # Load related headlines into related_headlines.csv
+    # Load related headlines into related_headlines.csv
+
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines.csv'), 'r') as csvfile:
+        reader = csv.DictReader(csvfile)
+        headers = reader.fieldnames
+        headlines = {header: [] for header in headers}
+        for row in reader:
+            for header in headers:
+                if row[header].strip():
+                    headlines[header].append(row[header].strip())
+
+    related_headlines = {header: process_headlines(headlines[header]) for header in headers}
+
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'related_headlines.csv'), 'w', newline='') as csvfile:
+        writer = csv.DictWriter(csvfile, fieldnames=headers)
+        writer.writeheader()
+        max_length = max([len(related_headlines[header]) for header in headers])
+        for i in range(max_length):
+            row = {}
+            for header in headers:
+                if i < len(related_headlines[header]):
+                    row[header] = related_headlines[header][i]
+                else:
+                    row[header] = ''
+            writer.writerow(row)
+
+if __name__ == '__main__':
+    main()
