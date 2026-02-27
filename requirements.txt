@@ -7,3 +7,5 @@ stability_sdk
 bs4
 sentence_transformers
 praw
+requests-html
+lxml_html_clean
