@@ -1,0 +1,3 @@
+## 2024-03-24 - load_headlines.py parallel scraping
+**Learning:** Sequential scraping of multiple categories in load_headlines.py is a major I/O bottleneck. Parallelizing with ThreadPoolExecutor significantly reduces total scraping time. When parallelizing, results must be reassembled in the original deterministic order of all_urls.keys() before saving to CSV/JSON to avoid data corruption or formatting issues.
+**Action:** When parallelizing I/O bound tasks that generate ordered output files, always iterate over the original keys to retrieve futures results, rather than relying on as_completed order.
