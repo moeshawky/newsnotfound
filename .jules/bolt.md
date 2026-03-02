@@ -1,0 +1,3 @@
+## 2024-05-24 - Deterministic Parallel Execution
+**Learning:** In `load_headlines.py`, using `ThreadPoolExecutor` to fetch headlines in parallel causes the keys of the resulting dictionaries to lose their original order, leading to non-deterministic data files generation which changes every time the script is executed.
+**Action:** When parallelizing operations that generate data mapped to keys, iterate over the original ordered keys (like `all_urls.keys()`) to access the parallelized results instead of iterating over the result dict.
