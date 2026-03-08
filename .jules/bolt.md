@@ -1,0 +1,3 @@
+## 2025-03-08 - Parallel Web Scraping in NewsNotFound
+**Learning:** Parallelizing web scraping via `ThreadPoolExecutor` (e.g., in `load_headlines.py`) requires a low `max_workers` (e.g., 5) to avoid rate limits and DNS resolution failures on target news sites. Furthermore, since `concurrent.futures.as_completed` processes futures out of order, it's critical to buffer results and iterate over the original dictionary keys when storing scraped data to enforce a deterministic output order.
+**Action:** When adding threading/multiprocessing to external API/scraping requests, cap worker limits appropriately and deliberately preserve output ordering when serializing to files or databases.
