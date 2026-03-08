@@ -4,6 +4,7 @@ import os
 from itertools import zip_longest
 from sentence_transformers import SentenceTransformer, util
 import json
+import concurrent.futures
 
 # Load scraped headlines into headlines.csv
 # Load scraped headlines into headlines.csv
@@ -261,26 +262,51 @@ all_headlines_links = {}
 all_headlines = {}
 all_links = {}
 
-for category, url_list in all_urls.items():
-    scraped_headlines = headlines_links(url_list)
-    all_headlines_links[category] = scraped_headlines
-    all_headlines[category] = scraped_headlines.keys()
-    all_links[category] = scraped_headlines.values()
+if __name__ == "__main__":
+    # ⚡ Bolt Optimization:
+    # What: Replaced sequential scraping loop with concurrent execution using ThreadPoolExecutor.
+    # Why: The original script scraped articles sequentially across 31 different categories, taking around 400 seconds.
+    # Impact: Reduces script execution time significantly by parallelizing network I/O bound requests.
+    # Measurement: Compare running time of `load_headlines.py` before and after this change.
 
-# Dump all_headlines_links into data/headlines_links.json
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines_links.json'), 'w') as jsonfile:
-    json.dump(all_headlines_links, jsonfile, indent=4)
+    # We use a max_workers of 5 to avoid triggering rate limits on target websites and preventing DNS resolution failures.
+    # We also map the futures back to their category to ensure deterministic output ordering.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
+        future_to_category = {executor.submit(headlines_links, url_list): category for category, url_list in all_urls.items()}
 
-# Open a new file for writing
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines.csv'), 'w', newline='') as csvfile:
-    writer = csv.writer(csvfile)
+        # We need to ensure we process the results in the original dictionary order
+        # to guarantee deterministic outputs. We do this by creating a dictionary of results
+        # and then iterating over the original `all_urls` keys.
+        results_by_category = {}
+        for future in concurrent.futures.as_completed(future_to_category):
+            category = future_to_category[future]
+            try:
+                # fail fast on exceptions
+                results_by_category[category] = future.result()
+            except Exception as exc:
+                print(f'{category} generated an exception: {exc}')
+                raise exc
 
-    # Write the header row with the keys from the dictionary
-    writer.writerow(all_headlines.keys())
+    for category in all_urls.keys():
+        scraped_headlines = results_by_category[category]
+        all_headlines_links[category] = scraped_headlines
+        all_headlines[category] = scraped_headlines.keys()
+        all_links[category] = scraped_headlines.values()
 
-    # Write each row of headlines
-    for row in zip_longest(*all_headlines.values(), fillvalue=''):
-        writer.writerow(row)
+    # Dump all_headlines_links into data/headlines_links.json
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines_links.json'), 'w') as jsonfile:
+        json.dump(all_headlines_links, jsonfile, indent=4)
+
+    # Open a new file for writing
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines.csv'), 'w', newline='') as csvfile:
+        writer = csv.writer(csvfile)
+
+        # Write the header row with the keys from the dictionary
+        writer.writerow(all_headlines.keys())
+
+        # Write each row of headlines
+        for row in zip_longest(*all_headlines.values(), fillvalue=''):
+            writer.writerow(row)
 
 
 # Load related headlines into related_headlines.csv
@@ -305,26 +331,27 @@ def process_headlines(headlines):
             related_headlines.append(related)
     return related_headlines
 
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines.csv'), 'r') as csvfile:
-    reader = csv.DictReader(csvfile)
-    headers = reader.fieldnames
-    headlines = {header: [] for header in headers}
-    for row in reader:
-        for header in headers:
-            if row[header].strip():
-                headlines[header].append(row[header].strip())
+if __name__ == "__main__":
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines.csv'), 'r') as csvfile:
+        reader = csv.DictReader(csvfile)
+        headers = reader.fieldnames
+        headlines = {header: [] for header in headers}
+        for row in reader:
+            for header in headers:
+                if row[header].strip():
+                    headlines[header].append(row[header].strip())
 
-related_headlines = {header: process_headlines(headlines[header]) for header in headers}
+    related_headlines = {header: process_headlines(headlines[header]) for header in headers}
 
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'related_headlines.csv'), 'w', newline='') as csvfile:
-    writer = csv.DictWriter(csvfile, fieldnames=headers)
-    writer.writeheader()
-    max_length = max([len(related_headlines[header]) for header in headers])
-    for i in range(max_length):
-        row = {}
-        for header in headers:
-            if i < len(related_headlines[header]):
-                row[header] = related_headlines[header][i]
-            else:
-                row[header] = ''
-        writer.writerow(row)
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'related_headlines.csv'), 'w', newline='') as csvfile:
+        writer = csv.DictWriter(csvfile, fieldnames=headers)
+        writer.writeheader()
+        max_length = max([len(related_headlines[header]) for header in headers])
+        for i in range(max_length):
+            row = {}
+            for header in headers:
+                if i < len(related_headlines[header]):
+                    row[header] = related_headlines[header][i]
+                else:
+                    row[header] = ''
+            writer.writerow(row)
