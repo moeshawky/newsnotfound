@@ -1,0 +1,3 @@
+## 2024-05-18 - Parallelizing load_headlines.py
+**Learning:** Python scripts executed without an `if __name__ == "__main__":` block run on import.
+**Action:** Always wrap top-level code executed on import inside an `if __name__ == "__main__":` block, specifically if the script involves parallelization with `concurrent.futures`. Also, to parallelize network I/O gracefully, `max_workers` should be kept low to avoid DNS lookup failures and timeouts, but we should always process results deterministically based on original input order.
