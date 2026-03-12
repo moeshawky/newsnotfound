@@ -11,7 +11,8 @@ def headlines_links(urls):
     all_headlines_links = {}
 
     for url in urls:
-        response = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'})
+        # Add a timeout to prevent hanging requests from blocking the process
+        response = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'}, timeout=10)
         soup = BeautifulSoup(response.text, 'html.parser')
 
         if 'telegraph.co.uk' in url:
@@ -448,7 +449,8 @@ def headlines_links(urls):
             headers = {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3"
             }
-            response = session.get(url, headers=headers)
+            # Add a timeout to prevent hanging requests from blocking the process
+            response = session.get(url, headers=headers, timeout=10)
             response.html.render()
 
             article_div = response.html.find('div.largeTitle', first=True)
@@ -476,7 +478,8 @@ def headlines_links(urls):
             headers = {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3"
             }
-            response = session.get(url, headers=headers)
+            # Add a timeout to prevent hanging requests from blocking the process
+            response = session.get(url, headers=headers, timeout=10)
             response.html.render()
 
             for article in response.html.find('h4.fxs_headline_tiny'):
@@ -757,7 +760,8 @@ def scrape_articles(headlines, headlines_links):
     articles = []
 
     for url in urls:
-        response = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'})
+        # Add a timeout to prevent hanging requests from blocking the process
+        response = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'}, timeout=10)
         soup = BeautifulSoup(response.text, 'html.parser')
 
         temp_article = ""
@@ -1079,7 +1083,8 @@ def scrape_articles(headlines, headlines_links):
                 headers = {
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3"
                 }
-                response = session.get(url, headers=headers)
+                # Add a timeout to prevent hanging requests from blocking the process
+                response = session.get(url, headers=headers, timeout=10)
                 response.html.render()
 
                 article_div = response.html.find('div.articlePage', first=True)
@@ -1279,7 +1284,8 @@ def get_article_images(urls):
     """
     imgs = []
     for url in urls:
-        response = requests.get(url)
+        # Add a timeout to prevent hanging requests from blocking the process
+        response = requests.get(url, timeout=10)
         soup = BeautifulSoup(response.content, 'html.parser')
 
         if 'newsnotfound.com' in url:

@@ -1,0 +1,3 @@
+## 2023-11-20 - Web Scraping Bottlenecks
+**Learning:** Sequential web scraping (like looping through ~90 urls for an hourly cron job) is massively unperformant, especially when many websites take several seconds to respond or silently drop connections completely (hanging). The requests library doesn't timeout by default.
+**Action:** Always add `timeout=10` to `requests.get()` calls to prevent hanging. Parallelize IO-bound lists of URL processing tasks using `concurrent.futures.ThreadPoolExecutor`. Keep `max_workers` around 5 when targeting news websites to prevent failed DNS resolutions and rate-limits. Ensure results are sorted back to their original sequential order after futures complete for deterministic output.
