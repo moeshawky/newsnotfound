@@ -4,6 +4,7 @@ import os
 from itertools import zip_longest
 from sentence_transformers import SentenceTransformer, util
 import json
+import concurrent.futures
 
 # Load scraped headlines into headlines.csv
 # Load scraped headlines into headlines.csv
@@ -257,74 +258,98 @@ all_urls = {
     'cybersecurity': cybersecurity_urls,
 }
 
-all_headlines_links = {}
-all_headlines = {}
-all_links = {}
-
-for category, url_list in all_urls.items():
-    scraped_headlines = headlines_links(url_list)
-    all_headlines_links[category] = scraped_headlines
-    all_headlines[category] = scraped_headlines.keys()
-    all_links[category] = scraped_headlines.values()
-
-# Dump all_headlines_links into data/headlines_links.json
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines_links.json'), 'w') as jsonfile:
-    json.dump(all_headlines_links, jsonfile, indent=4)
-
-# Open a new file for writing
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines.csv'), 'w', newline='') as csvfile:
-    writer = csv.writer(csvfile)
-
-    # Write the header row with the keys from the dictionary
-    writer.writerow(all_headlines.keys())
-
-    # Write each row of headlines
-    for row in zip_longest(*all_headlines.values(), fillvalue=''):
-        writer.writerow(row)
 
 
-# Load related headlines into related_headlines.csv
-# Load related headlines into related_headlines.csv
-# Load related headlines into related_headlines.csv
+if __name__ == '__main__':
+    all_headlines_links = {}
+    all_headlines = {}
+    all_links = {}
 
-model = SentenceTransformer('paraphrase-distilroberta-base-v2')
+    # ⚡ Bolt optimization: Parallelize web scraping for faster execution
+    # Using ThreadPoolExecutor with max_workers=5 to avoid rate limits
+    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
+        # Submit tasks
+        future_to_category = {
+            executor.submit(headlines_links, url_list): category
+            for category, url_list in all_urls.items()
+        }
 
-def process_headlines(headlines):
-    """
-    This function takes a list of headlines, encodes them using a pre-trained model, and returns a list
-    of related headlines based on cosine similarity scores.
-    """
-    embeddings = model.encode(headlines, convert_to_tensor=True)
-    related_headlines = []
-    for i, headline in enumerate(headlines):
-        sims = util.pytorch_cos_sim(embeddings[i], embeddings)[0]
-        indices = sims.argsort(descending=True).tolist()
-        related = [(headlines[j], sims[j].item()) for j in indices if sims[j] > 0.5 and j != i]
-        if related:
-            # related.insert(0, ('Similarity', 'Score'))
-            related_headlines.append(related)
-    return related_headlines
+        # Collect results
+        category_results = {}
+        for future in concurrent.futures.as_completed(future_to_category):
+            category = future_to_category[future]
+            try:
+                category_results[category] = future.result()
+            except Exception as exc:
+                print(f'{category} generated an exception: {exc}')
+                raise  # Fail fast on exception
 
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines.csv'), 'r') as csvfile:
-    reader = csv.DictReader(csvfile)
-    headers = reader.fieldnames
-    headlines = {header: [] for header in headers}
-    for row in reader:
-        for header in headers:
-            if row[header].strip():
-                headlines[header].append(row[header].strip())
+    # Enforce deterministic output order by iterating through the original keys
+    for category in all_urls.keys():
+        scraped_headlines = category_results[category]
+        all_headlines_links[category] = scraped_headlines
+        all_headlines[category] = list(scraped_headlines.keys())
+        all_links[category] = list(scraped_headlines.values())
 
-related_headlines = {header: process_headlines(headlines[header]) for header in headers}
+    # Dump all_headlines_links into data/headlines_links.json
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines_links.json'), 'w') as jsonfile:
+        json.dump(all_headlines_links, jsonfile, indent=4)
 
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'related_headlines.csv'), 'w', newline='') as csvfile:
-    writer = csv.DictWriter(csvfile, fieldnames=headers)
-    writer.writeheader()
-    max_length = max([len(related_headlines[header]) for header in headers])
-    for i in range(max_length):
-        row = {}
-        for header in headers:
-            if i < len(related_headlines[header]):
-                row[header] = related_headlines[header][i]
-            else:
-                row[header] = ''
-        writer.writerow(row)
+    # Open a new file for writing
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines.csv'), 'w', newline='') as csvfile:
+        writer = csv.writer(csvfile)
+
+        # Write the header row with the keys from the dictionary
+        writer.writerow(all_headlines.keys())
+
+        # Write each row of headlines
+        for row in zip_longest(*all_headlines.values(), fillvalue=''):
+            writer.writerow(row)
+
+
+    # Load related headlines into related_headlines.csv
+    # Load related headlines into related_headlines.csv
+    # Load related headlines into related_headlines.csv
+
+    model = SentenceTransformer('paraphrase-distilroberta-base-v2')
+
+    def process_headlines(headlines):
+        """
+        This function takes a list of headlines, encodes them using a pre-trained model, and returns a list
+        of related headlines based on cosine similarity scores.
+        """
+        embeddings = model.encode(headlines, convert_to_tensor=True)
+        related_headlines = []
+        for i, headline in enumerate(headlines):
+            sims = util.pytorch_cos_sim(embeddings[i], embeddings)[0]
+            indices = sims.argsort(descending=True).tolist()
+            related = [(headlines[j], sims[j].item()) for j in indices if sims[j] > 0.5 and j != i]
+            if related:
+                # related.insert(0, ('Similarity', 'Score'))
+                related_headlines.append(related)
+        return related_headlines
+
+
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'headlines.csv'), 'r') as csvfile:
+        reader = csv.DictReader(csvfile)
+        headers = reader.fieldnames
+        headlines = {header: [] for header in headers}
+        for row in reader:
+            for header in headers:
+                if row[header].strip():
+                    headlines[header].append(row[header].strip())
+
+    related_headlines = {header: process_headlines(headlines[header]) for header in headers}
+
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'related_headlines.csv'), 'w', newline='') as csvfile:
+        writer = csv.DictWriter(csvfile, fieldnames=headers)
+        writer.writeheader()
+        max_length = max([len(related_headlines[header]) for header in headers])
+        for i in range(max_length):
+            row = {}
+            for header in headers:
+                if i < len(related_headlines[header]):
+                    row[header] = related_headlines[header][i]
+                else:
+                    row[header] = ''
+            writer.writerow(row)
