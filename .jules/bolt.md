@@ -1,0 +1,3 @@
+## 2024-05-17 - Parallelizing I/O-Bound Tasks with ThreadPoolExecutor
+**Learning:** Python scripts performing sequential web scraping for multiple categories (e.g., `load_headlines.py`) suffer significant I/O waiting times. Using `concurrent.futures.ThreadPoolExecutor` allows parallel execution of network requests, drastically reducing overall execution time.
+**Action:** When parallelizing operations that populate ordered structures (like dictionaries or CSVs), always collect the futures' results into a temporary mapping and iterate over the original keys to guarantee deterministic output order, preventing data consistency regressions. Wrap execution logic in `if __name__ == '__main__':` to avoid side effects on import.
