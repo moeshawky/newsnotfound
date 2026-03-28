@@ -1,0 +1,3 @@
+## 2024-03-28 - Parallelizing blocking I/O with threads requires deterministic order
+**Learning:** Parallelizing network calls (web scraping) significantly reduces overall execution time, but the asynchronous nature of futures causes non-deterministic result aggregation. The application requires subsequent processing to occur in the exact same order as the original `all_urls` mapping.
+**Action:** When parallelizing blocking I/O using ThreadPoolExecutor, store the results mapped to keys (e.g. by category) or collect them with indices. Then, iterate through the original sequence or keys to assemble the final output deterministically, preventing regressions downstream in the code or data stores.
