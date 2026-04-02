@@ -1,0 +1,3 @@
+## 2024-04-02 - Sequential Scraping Anti-Pattern
+**Learning:** The load_headlines.py script scraped dozens of news sources sequentially, causing significant performance bottlenecks during execution due to blocking I/O (network requests).
+**Action:** When performing bulk web scraping operations, use concurrent.futures.ThreadPoolExecutor with a conservative max_workers (e.g., 5) to parallelize network I/O while respecting rate limits. Ensure deterministic order by mapping results back to their original keys, and keep executions inside `if __name__ == "__main__":` to prevent side effects on import.
