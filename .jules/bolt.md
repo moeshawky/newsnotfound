@@ -1,0 +1,3 @@
+## 2024-04-06 - [Parallel Scraping Optimization]
+**Learning:** Sequential web scraping loops are a major bottleneck. Replacing sequential loops with `concurrent.futures.ThreadPoolExecutor` provides substantial speedup. A low thread count (`max_workers=5`) prevents rate limits or DNS failures, and dictionary reconstruction must iterate over the original keys to ensure a deterministic output order.
+**Action:** Use `ThreadPoolExecutor(max_workers=5)` for slow I/O bound loops, ensuring deterministic output processing and wrapping execution logic inside `if __name__ == '__main__':` to prevent side effects when imported.
