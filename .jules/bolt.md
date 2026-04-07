@@ -1,0 +1,3 @@
+## 2024-05-18 - Parallelizing I/O Bound Scraping Tasks
+**Learning:** Sequential web scraping (like processing multiple news categories sequentially) creates a significant performance bottleneck due to I/O wait times. Using `ThreadPoolExecutor` can significantly speed this up, but it's critical to maintain the original deterministic output order when writing the results to CSV/JSON to prevent data consistency regressions. Additionally, keeping worker counts low (e.g., `max_workers=5`) is essential to avoid rate limits or DNS failures on target sites.
+**Action:** Always consider parallelization for I/O bound tasks, but ensure that output mapping reconstruction honors the original key sequence to preserve predictable file outputs.
